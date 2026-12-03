@@ -1,0 +1,37 @@
+{
+  "name": "eddify",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@11.28.2",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --configLoader runner",
+    "build": "pnpm typecheck && vite build --configLoader runner",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json --noEmit",
+    "test": "vitest run --configLoader runner",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "smoke:join": "bash scripts/smoke-join.sh"
+  },
+  "dependencies": {
+    "@cloudflare/realtimekit": "^2.2.0",
+    "@cloudflare/realtimekit-react": "^2.2.0",
+    "@cloudflare/realtimekit-react-ui": "^2.2.0",
+    "@cloudflare/realtimekit-ui": "^2.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eddify/vite-plugin-join-gateway": "link:../../tools/vite-plugin-join-gateway",
+    "@types/node": "^20.19.0",
+    "@types/react": "^18.0.24",
+    "@types/react-dom": "^18.0.8",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "~5.9.3",
+    "vite": "8.4.1",
+    "vitest": "~4.1.0"
+  }
+}
