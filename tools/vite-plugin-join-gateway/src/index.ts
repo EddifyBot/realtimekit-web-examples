@@ -16,7 +16,7 @@ export const joinGateway = ({ redirectTo }: JoinGatewayOptions = {}): Plugin => 
     const { RTK_ACCOUNT: account, RTK_APP: app, RTK_MEETING: meeting, RTK_TOKEN_PATH: tokenFile } = process.env;
     if (!account || !app || !meeting || !tokenFile) return;
 
-    const mintParticipant = async (role: 'host' | 'guest'): Promise<string | undefined> => {
+    const mintParticipant = async (role: 'host' | 'guest'): Promise<string> => {
       const url = `https://api.cloudflare.com/client/v4/accounts/${account}/realtime/kit/${app}/meetings/${meeting}/participants`;
       const name = (role === 'host' ? 'Host-' : 'Guest-') + Math.random().toString(36).slice(2, 6);
       const body = {
@@ -40,12 +40,12 @@ export const joinGateway = ({ redirectTo }: JoinGatewayOptions = {}): Plugin => 
     };
 
     server.middlewares.use('/join', async (req, res) => {
-      const role = (req.url || '').includes('role=host') ? 'host' : 'guest';
+      // Exact match, same semantics as the app's requestedRole(): only ?role=host is a host.
+      const role = new URL(req.url ?? '', 'http://gateway.invalid').searchParams.get('role') === 'host' ? 'host' : 'guest';
       try {
         const authToken = await mintParticipant(role);
-        if (!authToken) throw new Error('no authToken in RealtimeKit response');
         res.statusCode = 302;
-        res.setHeader('Location', `${redirectTo ?? server.config.base}?authToken=${authToken}`);
+        res.setHeader('Location', `${redirectTo ?? server.config.base}?authToken=${encodeURIComponent(authToken)}`);
         res.end();
       } catch (err: any) {
         res.statusCode = 502;

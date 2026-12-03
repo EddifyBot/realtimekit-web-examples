@@ -101,6 +101,27 @@ describe('join gateway', () => {
     expect(apiCalls[0].body.name).toMatch(/^Host-[0-9a-z]{1,4}$/);
   });
 
+  it.each(['?role=hostess', '?role=hosts', '?xrole=host', '?role=guest&note=role=host'])(
+    'role is matched exactly: %s is a guest',
+    async (query) => {
+      const origin = await start();
+      const res = await get(`${origin}/join${query}`);
+
+      expect(res.status).toBe(302);
+      expect(apiCalls[0].body.preset_name).toBe('group_call_participant');
+      expect(apiCalls[0].body.name).toMatch(/^Guest-[0-9a-z]{1,4}$/);
+    },
+  );
+
+  it('URI-encodes the token in the Location', async () => {
+    apiReply = () => Response.json({ success: true, data: { token: 'a+b/c=&d' } });
+    const origin = await start();
+    const res = await get(`${origin}/join`);
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('/?authToken=a%2Bb%2Fc%3D%26d');
+  });
+
   it('mints a fresh participant per request', async () => {
     const origin = await start();
     const a = await get(`${origin}/join`);
